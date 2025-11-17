@@ -187,7 +187,6 @@ def menu():
         else:
             print("Opción no válida.")
 
-
 # ======================= EJECUCIÓN =======================
 if __name__ == "__main__":
     menu()
