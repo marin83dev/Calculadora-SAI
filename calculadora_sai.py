@@ -1,132 +1,193 @@
-eleccion = 0
-while eleccion != 6:
-    eleccion = int(input("\n1. Calculo VA con V y A \n2. Calculo VA con W y fp \n3. Calculo VA total SAI \n4. Calculo VAi recomendado \n5. Autonomia proporcional o baterias \n6. Salir \nQue problema quieres solucionar: "))
+# Calculadora SAI corregida
+# Organización por funciones, validación de entradas y menú profesional
 
-    if eleccion == 1:
-        V = float(input("Que voltaje tenemos: "))
-        I = float(input("Cuanta intensisdad hay: "))
-        resultado = V*I*1.4
-        print(resultado)
-    
-    elif eleccion == 2:
-        W = float(input("Cuantos W tenemos: "))
-        resultado = W / 1.4
-        print(resultado)
-#Calcular VA total de diversos dispositivos    
-    elif eleccion == 3:
-        dispositivos = int(input("Cuantos dispositivos hay: "))
-        contador_disp = 0
-        total_va = 0  # acumulador
+# ======================= UTILIDADES =======================
 
-        while contador_disp < dispositivos:
-            print(f"\nDispositivo {contador_disp + 1}:")
-            
-            # Pedimos si conocemos voltaje y corriente o W
-            opcion = input("Quieres introducir (1) Voltaje y Corriente o (2) Potencia en W? ")
+def pedir_float(msg):
+    while True:
+        try:
+            return float(input(msg))
+        except ValueError:
+            print("Entrada no válida. Debes introducir un número.")
 
-            if opcion == "1":
-                voltaje = float(input("Voltaje (V): "))
-                corriente = float(input("Corriente (A): "))
-                fp = float(input("Factor de potencia: "))
-                va = voltaje * corriente * fp
-            elif opcion == "2":
-                w = float(input("Potencia (W): "))
-                fp = float(input("Factor de potencia: "))
-                va = w / fp
-            else:
-                print("Opción no válida, vuelve a intentarlo")
-                continue  # vuelve a empezar el bucle sin incrementar contador
+def pedir_int(msg):
+    while True:
+        try:
+            return int(input(msg))
+        except ValueError:
+            print("Entrada no válida. Debes introducir un número entero.")
 
-            print(f"VA del dispositivo: {va:.2f} VA")
-            
-            total_va += va
-            contador_disp += 1  # incrementamos el contador
+# ======================= CÁLCULOS =======================
 
-        print(f"\nVA total necesario para el SAI: {total_va:.2f} VA")
-    
-    elif eleccion == 4:
-        Conocimiento_VA = input("¿Conoces el VA? Para sí escribe 1, para no escribe 2: ")
+def calcular_va_por_V_I():
+    V = pedir_float("Voltaje (V): ")
+    I = pedir_float("Corriente (A): ")
+    fp = pedir_float("Factor de potencia (0.6 - 1): ")
+    W = V * I
+    VA = W / fp
+    print(f"\nVA calculado: {VA:.2f} VA\n")
+    VA = VA*1.16
+    print(f"\nVA calculado: {VA:.2f} VA\n")    
 
-        if Conocimiento_VA == "1":
-            VA = float(input("¿Cuántos VA tenemos?: "))
-            resultado = VA * 1.16
-            print(f"VAi recomendado: {resultado:.2f} VA")
-            
-        elif Conocimiento_VA == "2":
-            V = float(input("¿Cuánto voltaje tenemos? "))
-            A = float(input("¿Cuánta intensidad tenemos? "))
-            fp = float(input("Factor de potencia: "))
-            VA = V * A * fp
-            resultado = VA * 1.16
-            print(f"VAi recomendado: {resultado:.2f} VA")
 
-    elif eleccion == 5:
-        print("=== Calculadora de SAI Completa ===\n")
+def calcular_va_por_W_fp():
+    W = pedir_float("Potencia (W): ")
+    fp = pedir_float("Factor de potencia (1.4 recomendado): ")
+    VA = W * fp
+    print(f"\nVA calculado: {VA:.2f} VA\n")
 
-        # 1 Calcular VA de cada equipo y VA total
-        n_equipos = int(input("Cuántos equipos hay? "))
-        VA_total = 0
 
-        for i in range(1, n_equipos+1):
-            print(f"\nEquipo {i}:")
-            tipo = input("Conoces (1) Voltaje y Corriente o (2) Potencia en W? ")
+def calcular_VA_dispositivo():
+    print("Elige método: \n1. Voltaje e Intensidad\n2. Potencia en W")
+    opcion = input("Opción: ")
 
-            if tipo == "1":
-                V = float(input("Voltaje (V): "))
-                A = float(input("Corriente (A): "))
-                fp = float(input("Factor de potencia: "))
-                VA = V * A * fp
-            elif tipo == "2":
-                W = float(input("Potencia (W): "))
-                fp = float(input("Factor de potencia: "))
-                VA = W / fp
-            else:
-                print("Opción no válida, se omite este equipo")
-                continue
+    if opcion == "1":
+        V = pedir_float("Voltaje (V): ")
+        I = pedir_float("Corriente (A): ")
+        fp = pedir_float("Factor de potencia: ")
+        W = V * I
+        return W / fp
 
-            print(f"VA del equipo {i}: {VA:.2f} VA")
-            VA_total += VA
+    elif opcion == "2":
+        W = pedir_float("Potencia (W): ")
+        fp = pedir_float("Factor de potencia: ")
+        return W / fp
 
-        print(f"\nVA total del SAI necesario: {VA_total:.2f} VA")
-
-        # 2 Calcular VAi recomendado
-        factor_fabricante = 1.16
-        VAi = VA_total * factor_fabricante
-        print(f"VAi recomendado según fabricante: {VAi:.2f} VA\n")
-
-        # 3 Autonomía proporcional
-        respuesta = input("¿Deseas calcular autonomía proporcional? (s/n): ").lower()
-        if respuesta == "s":
-            T_nominal = float(input("Autonomía nominal del SAI (minutos): "))
-            C = float(input("Capacidad nominal del SAI (VA): "))
-            if VA_total != 0:
-                autonomia_prop = T_nominal * (C / VA_total)
-            else:
-                autonomia_prop = 0
-            print(f"Autonomía proporcional aproximada: {autonomia_prop:.2f} minutos\n")
-
-        # 4 Autonomía con varias baterías
-        respuesta = input("¿Deseas calcular autonomía con baterías? (s/n): ").lower()
-        if respuesta == "s":
-            n_baterias = int(input("Cuántas baterías diferentes tienes?: "))
-            energia_total = 0  # acumulador de energía total
-
-            for i in range(1, n_baterias+1):
-                print(f"\nBatería {i}:")
-                V = float(input("Voltaje (V): "))
-                Ah = float(input("Capacidad (Ah): "))
-                fp_bat = float(input("Factor de potencia de la batería: "))
-                energia_total += V * Ah * fp_bat
-
-            if VA_total != 0:
-                autonomia_bat = (energia_total / VA_total) * 60
-            else:
-                autonomia_bat = 0
-
-            print(f"\nAutonomía aproximada con todas las baterías: {autonomia_bat:.2f} minutos")
-
-    elif eleccion == 6:
-        print("Bye")
-        exit()
     else:
-        print("Huh¿?")
+        print("Opción no válida, ignorando equipo.")
+        return 0
+
+
+def calcular_va_total():
+    n = pedir_int("Número de dispositivos: ")
+    total = 0
+    for i in range(1, n + 1):
+        print(f"\n--- Dispositivo {i} ---")
+        VA = calcular_VA_dispositivo()
+        print(f"VA del dispositivo {i}: {VA:.2f} VA")
+        total += VA
+    print(f"\nVA total necesario: {total:.2f} VA\n")
+    return total
+
+
+def calcular_vai_recomendado(VA_total=None):
+    if VA_total is None:
+        print("¿Conoces el VA? 1 = Sí, 2 = No")
+        op = input("Opción: ")
+
+        if op == "1":
+            VA_total = pedir_float("Introduce VA: ")
+        else:
+            print("Introduce V, A y factor de potencia:")
+            V = pedir_float("Voltaje (V): ")
+            I = pedir_float("Corriente (A): ")
+            fp = pedir_float("Factor de potencia: ")
+            W = V * I
+            VA_total = W / fp
+
+    recomendado = VA_total * 1.16
+    print(f"\nVA recomendado (VAi): {recomendado:.2f} VA\n")
+    return recomendado
+
+
+def calcular_vai_desde_VA():
+    VA = pedir_float("Introduce VA: ")
+    VAi = VA * 1.16
+    print(f"\nVAi recomendado: {VAi:.2f} VA\n")
+
+
+def calcular_W_desde_VAi():
+    VAi = pedir_float("Introduce VAi: ")
+    fp = pedir_float("Factor de potencia: ")
+    VA = VAi / 1.16
+    W = VA * fp
+    print(f"\nVA ≈ {VA:.2f} VA")
+    print(f"W ≈ {W:.2f} W\n")
+
+
+def autonomia_proporcional(VA_total=None):
+    print("\n=== Autonomía proporcional ===")
+    if VA_total is None:
+        VA_total = pedir_float("Carga conectada (VA): ")
+    Tnom = pedir_float("Autonomía nominal a plena carga (min): ")
+    Cap = pedir_float("Capacidad nominal del SAI (VA): ")
+    autonomia = Tnom * (Cap / VA_total)
+    print(f"Autonomía proporcional: {autonomia:.2f} minutos\n")
+
+
+def autonomia_baterias_directo():
+    print("\n=== Autonomía con varias baterías (ejemplo directo) ===")
+    n = pedir_int("Número de baterías: ")
+    V = pedir_float("Voltaje de cada batería (V): ")
+    Ah = pedir_float("Capacidad de cada batería (Ah): ")
+    fp = pedir_float("Factor de potencia de la batería: ")
+    VA_carga = pedir_float("Carga conectada (VA): ")
+
+    energia_total = n * V * Ah * fp
+    autonomia = (energia_total / VA_carga) * 60
+    print(f"\nAutonomía aproximada con todas las baterías: {autonomia:.2f} minutos\n")
+
+# ======================= MENÚ PRINCIPAL =======================
+
+def menu():
+    while True:
+        print("""
+================ Calculadora SAI ================
+1. Calcular VA con Voltaje y Corriente
+2. Calcular VA con W y factor de potencia
+3. Calcular VA total para varios equipos
+4. Calcular VAi recomendado
+5. Autonomías (proporcional y por baterías)
+6. Calcular W desde VAi
+7. Calcular VAi desde VA
+8. Autonomía con baterías (directo)
+9. Salir
+=================================================
+""")
+        opcion = pedir_int("Elige una opción: ")
+
+        if opcion == 1:
+            calcular_va_por_V_I()
+
+        elif opcion == 2:
+            calcular_va_por_W_fp()
+
+        elif opcion == 3:
+            calcular_va_total()
+
+        elif opcion == 4:
+            calcular_vai_recomendado()
+
+        elif opcion == 5:
+            print("\n--- Autonomía proporcional ---")
+            if input("¿Usar carga conectada para proporción? (s/n): ").lower() == 's':
+                autonomia_proporcional()
+            else:
+                VA_total = calcular_va_total()
+                autonomia_proporcional(VA_total)
+
+            if input("¿Calcular autonomía con baterías? (s/n): ").lower() == 's':
+                if 'VA_total' not in locals():
+                    VA_total = calcular_va_total()
+                autonomia_baterias_directo()  # usar valores directos
+
+        elif opcion == 6:
+            calcular_W_desde_VAi()
+
+        elif opcion == 7:
+            calcular_vai_desde_VA()
+
+        elif opcion == 8:
+            autonomia_baterias_directo()
+
+        elif opcion == 9:
+            print("Saliendo... BYE!")
+            break
+
+        else:
+            print("Opción no válida.")
+
+
+# ======================= EJECUCIÓN =======================
+if __name__ == "__main__":
+    menu()
